@@ -9,10 +9,13 @@ const URL_MODELO = 'https://storage.googleapis.com/mediapipe-models/face_landmar
 
 // Distancia promedio entre las esquinas externas de los ojos (cm)
 export const DIST_OJOS_CM = 9.0;
+// Separación de la mica respecto al puente de la nariz (cm)
+export const DESPEGUE_CM = 0.2;
 
 // Índices de puntos que usamos
 export const PUNTOS = {
   ojoDerecho: 33, ojoIzquierdo: 263, entrecejo: 168,
+  irisDerecho: 468, irisIzquierdo: 473,
   frente: 10, menton: 152, mejillaDer: 234, mejillaIzq: 454,
   mandibulaDer: 172, mandibulaIzq: 397, sienDer: 54, sienIzq: 284
 };
@@ -101,7 +104,18 @@ export function calcularPose(puntos, W, H, anchoVideo, altoVideo) {
   const rotacion = new THREE.Quaternion().setFromRotationMatrix(
     new THREE.Matrix4().makeBasis(ejeX, ejeY, ejeZ));
 
-  return { posicion: entrecejo, rotacion, pxPorCm: distOjos / DIST_OJOS_CM };
+  const pxPorCm = distOjos / DIST_OJOS_CM;
+
+  // Posición: centro de los lentes = punto medio entre las pupilas.
+  // La profundidad se toma del puente de la nariz para que el armazón
+  // quede apoyado en ella (y no "flotando" frente a la cara).
+  let posicion = entrecejo;
+  if (puntos.length > PUNTOS.irisIzquierdo) {
+    const pupilas = P(PUNTOS.irisDerecho).add(P(PUNTOS.irisIzquierdo)).multiplyScalar(0.5);
+    const haciaNariz = entrecejo.clone().sub(pupilas).dot(ejeZ);   // cuánto sobresale la nariz
+    posicion = pupilas.addScaledVector(ejeZ, haciaNariz + DESPEGUE_CM * pxPorCm);
+  }
+  return { posicion, rotacion, pxPorCm };
 }
 
 // ============================================================

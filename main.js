@@ -55,7 +55,7 @@ const oclusor = new THREE.Mesh(
   new THREE.SphereGeometry(1, 48, 32),
   new THREE.MeshBasicMaterial({ colorWrite: false }));   // escribe profundidad pero no color
 oclusor.scale.set(7.4, 10, 9.8);
-oclusor.position.set(0, -1.5, -10.4);
+oclusor.position.set(0, -1.0, -10.4);
 oclusor.renderOrder = -1;
 soporte.add(oclusor);
 
@@ -107,10 +107,9 @@ function cambiarLuz() {
 }
 
 function aplicarAjuste() {
-  // En la cámara el punto 168 queda arriba de las pupilas: se baja 0.6 cm
-  const alturaBase = estado.modo === 'ar' ? -0.6 : 0;
+  // El centro de los lentes ya coincide con las pupilas; el usuario solo afina
   ajuste.scale.setScalar(estado.talla);
-  ajuste.position.set(0, alturaBase + estado.altura, 0);
+  ajuste.position.set(0, estado.altura, 0);
   UI.mostrarAjustes(estado.talla, estado.altura, PRESETS_LUZ[estado.luzIdx].nombre);
 }
 
